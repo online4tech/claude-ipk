@@ -221,20 +221,21 @@ def pages(a):
     """The report as separate pages -> [(tab title, text)]: what happened / cause / fix / recommendation."""
     v = a["verdict"]
     # 1) what happened
-    p1 = [tr("rp.when", a["when"]), tr("rp.file", os.path.basename(a["log"]))]
+    p1 = [tr("rp.when"), "  " + a["when"], "", tr("rp.file"), "  " + os.path.basename(a["log"])]
     if a["header"].get("model") or a["image"]:
-        p1.append(tr("rp.image", a["image"] or "-", a["header"].get("model", "-"), a["header"].get("imagebuild", "-")))
-    p1 += ["", tr("rp.error"), a["exception"] or tr("rp.noexc")]
+        p1 += ["", tr("rp.image"), "  %s  |  %s  |  %s" % (a["image"] or "-", a["header"].get("model", "-"), a["header"].get("imagebuild", "-"))]
+    p1 += ["", tr("rp.error"), "  " + (a["exception"] or tr("rp.noexc"))]
     if a["frames"]:
         p1 += ["", tr("rp.where")] + ["  " + _short_frame(f) for f in a["frames"]]
     if a["others"]:
         p1 += ["", tr("rp.others")]
         for o in a["others"]:
-            p1.append("  • %s: %s" % (o["plugin"] or tr("rp.system"), clip(o["exc"] or (_short_frame(o["where"]) if o["where"] else "?"), 90)))
+            p1.append("  " + (o["plugin"] or tr("rp.system")))
+            p1.append("    " + clip(o["exc"] or (_short_frame(o["where"]) if o["where"] else "?"), 90))
     # 2) cause
     p2 = [a["title"], ""]
     if a["culprit"]:
-        p2.append(tr("rp.culprit", a["culprit"]))
+        p2 += [tr("rp.culprit"), "  " + a["culprit"], ""]
         if a["history"] > 1:
             p2.append(tr("rp.repeat", a["history"]))
     else:
