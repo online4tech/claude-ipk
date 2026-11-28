@@ -1,4 +1,8 @@
 {
+  "1.3.0": {
+    "ar": "• صفحة الكراش اتقسمت لـ 4 صفحات: إيه اللي حصل / السبب / الحل / التوصية\n• قايمة بكل ملفات الكراش، كل كراش لوحده\n• اختيار أي ملف كراش من أي مكان أو كتابة مساره\n• ترشيح حذف البلجن (احذف / راقب / ثبّت مكتبة / مش بلجن) وزر حذف مباشر",
+    "en": "• Crash page split into 4 pages: what happened / cause / fix / recommendation\n• List of every crash file, each one separate\n• Pick any crash file from anywhere or type its path\n• Advice on removing the plugin (remove / watch / install library / not a plugin) with a one-key remove"
+  },
   "1.2.0": {
     "ar": "• واجهة جديدة (كروت وقوائم زجاجية) وعربي/إنجليزي\n• اختيار مكان تخزين النسخة الاحتياطية\n• اكتشاف ملفات الكراش في كل المسارات\n• إصلاح كراش فتح الشاشات\n• تحديث من داخل البلجن مع رجوع تلقائي",
     "en": "• New UI (cards, glass lists), Arabic/English\n• Choose where backups are saved\n• Crash logs found in every location\n• Fixed crash when opening screens\n• In-plugin updates with automatic rollback"

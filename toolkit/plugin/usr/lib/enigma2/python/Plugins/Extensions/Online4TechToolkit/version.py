@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import absolute_import
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 PLUGIN_NAME = "Online4Tech Toolkit"
 
 # Address of YOUR relay server (server/relay.py), e.g. "https://bot.example.com". Empty = Telegram control off.

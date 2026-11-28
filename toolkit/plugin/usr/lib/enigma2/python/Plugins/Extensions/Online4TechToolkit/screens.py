@@ -22,7 +22,7 @@ from Screens.Standby import TryQuitMainloop
 from Screens.VirtualKeyBoard import VirtualKeyBoard
 
 from . import backup, crash, safeinstall, tgclient, updater
-from .core import (backup_dir, check_dir, extension_dirs, free_mb, get_setting, log, restart_gui, rp, set_setting, shquote,
+from .core import (crash_logs, backup_dir, check_dir, extension_dirs, free_mb, get_setting, log, restart_gui, rp, set_setting, shquote,
                    storage_choices, storage_targets)
 from .i18n import is_rtl, tr, toggle_lang
 from .version import BOT_USERNAME, PLUGIN_NAME, RELAY_URL, TELEGRAM_CHANNEL, VERSION
@@ -495,24 +495,43 @@ class MainScreen(Base):
         else:
             self.session.open(MessageBox, tr("sf.nothing_new"), MessageBox.TYPE_INFO)
 
-    # ---- 3) crash explainer
+    # ---- 3) crash explainer: pick a crash file -> report in separate pages
     def open_crash(self):
-        a = crash.analyze()
-        buttons = {}
-        if a and crash.can_remove(a["culprit"]):
-            buttons["green"] = (tr("cr.remove"), lambda: self.crash_remove(a["culprit"]))
-        if a and a.get("fixcmd"):
-            buttons["yellow"] = (tr("cr.fixdep"), lambda: self.session.open(Console, title=tr("cr.fixdep_title"), cmdlist=[a["fixcmd"]]))
-        if a:
-            buttons["blue"] = (tr("bk.restart_gui"), lambda: self.session.open(TryQuitMainloop, 3))
-        self.session.open(TextScreen, tr("cr.title"), crash.format_text(a), buttons)
+        rows = []
+        for path, _mtime in crash_logs()[:25]:
+            a = crash.analyze(path)
+            who = a["culprit"] or tr("rp.system")
+            rows.append((a["when"] + "  —  " + a["title"], "%s   •   %s" % (who, tr("v.short." + a["verdict"]["action"])), path,
+                         os.path.basename(path)))
+        rows.append((tr("cr.browse"), tr("cr.browse.s"), "__browse__"))
+        rows.append((tr("cr.type"), tr("cr.type.s"), "__type__"))
+        self.session.openWithCallback(self.crash_pick, ListScreen, tr("cr.title"), rows, tr("cr.pick") if len(rows) > 2 else tr("cr.nolist"))
 
-    def crash_remove(self, folder):
-        def go(yes):
-            if yes:
-                ok, msg = crash.remove_plugin(folder)
-                self.session.open(MessageBox, msg, MessageBox.TYPE_INFO if ok else MessageBox.TYPE_ERROR)
-        self.session.openWithCallback(go, MessageBox, tr("cr.remove_ask", folder), MessageBox.TYPE_YESNO)
+    def crash_pick(self, value):
+        if not value:
+            return
+        if value == "__browse__":
+            files = crash.find_logs()
+            if not files:
+                self.session.open(MessageBox, tr("cr.nolist"), MessageBox.TYPE_INFO)
+                return self.open_crash()
+            rows = [(os.path.basename(p), time.strftime("%Y-%m-%d %H:%M", time.localtime(m)), p, os.path.dirname(p)) for p, m in files]
+            return self.session.openWithCallback(self.crash_pick_file, ListScreen, tr("cr.found_other"), rows)
+        if value == "__type__":
+            return self.session.openWithCallback(self.crash_pick_file, VirtualKeyBoard, title=tr("cr.type_title"), text="/media/")
+        self.crash_pick_file(value)
+
+    def crash_pick_file(self, path):
+        if not path:
+            return self.open_crash()
+        path = path.strip()
+        if not path.startswith("/") or not os.path.isfile(rp(path)):
+            self.session.open(MessageBox, tr("cr.nofile"), MessageBox.TYPE_ERROR)
+            return self.open_crash()
+        self.session.openWithCallback(self.crash_back, CrashReportScreen, path)
+
+    def crash_back(self, *args):
+        self.open_crash()
 
     # ---- 4) telegram / about
     def open_tg(self):
@@ -723,3 +742,63 @@ class UpdateScreen(TextScreen):
             restart_gui(4)
         else:
             self.session.open(MessageBox, tr("u.restore_failed"), MessageBox.TYPE_ERROR)
+
+
+class CrashReportScreen(Base):
+    """One crash file explained on four pages: what happened / cause / fix / verdict (remove the plugin or not)."""
+
+    def __init__(self, session, path):
+        body = (header() + pic("panel.png", 24, 92, 912, 452, -5) + label("tabs", 44, 98, 872, 36, 21, "#8FB4FF", True) +
+                '<widget name="text" position="%d,%d" size="%d,%d" font="%s;%d" foregroundColor="#EAF2FF" halign="%s" '
+                'transparent="1" zPosition="3" />' % (S(X(44, 872)), S(140), S(872), S(396), FONT, S(24), start_align()) + pills())
+        self.skin = frame("O4TKCrash", body)
+        Screen.__init__(self, session)
+        self.init_base(tr("cr.title"), os.path.basename(path))
+        self["tabs"] = Label("")
+        self["text"] = ScrollLabel("")
+        self.path = path
+        self.a = crash.analyze(path)
+        self.pages = crash.pages(self.a)
+        self.idx = 0
+        step = -1 if is_rtl() else 1
+        actions = {"cancel": self.close, "ok": lambda: self.go(1), "left": lambda: self.go(-step), "right": lambda: self.go(step),
+                   "up": self["text"].pageUp, "down": self["text"].pageDown}
+        actions.update(self.color_actions())
+        self["actions"] = ActionMap(["OkCancelActions", "ColorActions", "DirectionActions"], actions, -1)
+        buttons = {"red": (tr("b.back"), self.close)}
+        v = self.a["verdict"]
+        if v["action"] in ("remove", "watch") and crash.can_remove(v["plugin"]):
+            buttons["green"] = (tr("cr.b.remove"), self.remove)
+        if self.a.get("fixcmd"):
+            buttons["yellow"] = (tr("cr.fixdep"), self.install_lib)
+        buttons["blue"] = (tr("bk.restart_gui"), self.restart)
+        self.set_buttons(buttons)
+        self.onLayoutFinish.append(self.layout_done)
+
+    def layout_done(self):
+        self.refresh_buttons()
+        self.show_page()
+
+    def show_page(self):
+        tabs = ["[ %s ]" % t if i == self.idx else t for i, (t, _x) in enumerate(self.pages)]
+        self["tabs"].setText("   ".join(tabs))
+        self["text"].setText(self.pages[self.idx][1])
+
+    def go(self, delta):
+        self.idx = (self.idx + delta) % len(self.pages)
+        self.show_page()
+
+    def remove(self):
+        plugin = self.a["verdict"]["plugin"]
+
+        def go(yes):
+            if yes:
+                ok, msg = crash.remove_plugin(plugin)
+                self.session.open(MessageBox, msg, MessageBox.TYPE_INFO if ok else MessageBox.TYPE_ERROR)
+        self.session.openWithCallback(go, MessageBox, tr("cr.remove_ask", plugin), MessageBox.TYPE_YESNO)
+
+    def install_lib(self):
+        self.session.open(Console, title=tr("cr.fixdep_title"), cmdlist=[self.a["fixcmd"]])
+
+    def restart(self):
+        self.session.open(TryQuitMainloop, 3)

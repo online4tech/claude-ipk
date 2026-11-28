@@ -1,0 +1,26 @@
+EGAMI X Enigma2 crash log
+
+crashdate=Sat Nov 28 09:18:15 2026
+compiledate=Sep  5 2026
+skin=oDreamy-FHD/skin.xml
+model=vuduo4k
+imageversion=11.0
+imagebuild=20261006
+
+09:18:25.8481 Exception in thread Thread-1:
+09:18:25.8492 Traceback (most recent call last):
+09:18:25.8494   File "/usr/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+09:18:25.8494   File "/usr/lib/enigma2/python/Components/StackTrace.py", line 45, in run
+09:18:25.8495 TypeError: %d format: a real number is required, not NoneType
+09:18:28.7877 Traceback (most recent call last):
+09:18:28.7944   File "/usr/lib/enigma2/python/Components/ActionMap.py", line 277, in action
+09:18:28.7946   File "/usr/lib/enigma2/python/Plugins/Extensions/Online4TechToolkit/screens.py", line 302, in ok
+    self.run_card(self.CARDS[self.index][0])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+09:18:28.7949   File "/usr/lib/enigma2/python/Screens/Screen.py", line 302, in applySkin
+09:18:28.7949   File "/usr/lib/enigma2/python/Screens/Screen.py", line 346, in createGUIScreen
+09:18:28.7950 TypeError: exec() arg 1 must be a string, bytes or code object
+09:18:28.7953 [ePyObject] (PyObject_CallObject(<bound method ActionMap.action of <Components.ActionMap.ActionMap object at 0x9aff91e0>>,('OkCancelActions', 'ok')) failed)
+
+
+dmesg
