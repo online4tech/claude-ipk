@@ -19,6 +19,9 @@ dyn += ["bk.k.%s" % k for k in ("usb", "hdd", "card", "net", "other", "tmp")] + 
 from Online4TechToolkit import crash
 for _rx, kid, _d in crash.RULES:
     dyn += ["cr." + kid, "cr." + kid + ".a"]
+acts = ("remove", "watch", "install", "own", "system", "none")
+dyn += ["v.%s" % a for a in acts] + ["v.%s.why" % a for a in acts] + ["v.short.%s" % a for a in acts]
+dyn += ["rp.t%d" % i for i in range(1, 5)]
 dyn += ["u.err.%s" % c for c in ("network", "manifest", "toobig", "space", "verify", "generic")]
 assert not [k for k in dyn if k not in T], [k for k in dyn if k not in T]
 i18n.set_lang("en"); assert i18n.tr("b.exit") == "Exit" and i18n.tr("nope") == "nope"

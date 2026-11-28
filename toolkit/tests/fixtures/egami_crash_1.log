@@ -1,0 +1,32 @@
+EGAMI X Enigma2 crash log
+
+crashdate=Sat Nov 28 09:18:15 2026
+compiledate=Sep  5 2026
+skin=oDreamy-FHD/skin.xml
+model=vuduo4k
+imageversion=11.0
+imagebuild=20261006
+
+09:16:04.1829 [EGAMI] EGAMI X OS is starting...
+09:16:14.0386   File "/usr/lib/enigma2/python/StartEnigma.py", line 975, in <module>
+    runScreenTest()  # Start running the first screen.
+09:16:14.0388   File "/usr/lib/enigma2/python/Tools/Import.py", line 2, in my_import
+09:16:14.0390   File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+09:16:14.0390   File "/usr/lib/enigma2/python/Plugins/Extensions/WeatherPlugin/__init__.py", line 20, in <module>
+    language.addCallback(localeInit())
+09:16:14.0391   File "/usr/lib/enigma2/python/Components/Language.py", line 34, in addCallback
+09:16:23.6361 [eDVBPESReader] Created. Opening demux
+09:18:15.7877 Traceback (most recent call last):
+09:18:15.7944   File "/usr/lib/enigma2/python/Components/ActionMap.py", line 277, in action
+09:18:15.7946   File "/usr/lib/enigma2/python/Plugins/Extensions/Online4TechToolkit/screens.py", line 302, in ok
+    self.run_card(self.CARDS[self.index][0])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+09:18:15.7949   File "/usr/lib/enigma2/python/Screens/Screen.py", line 302, in applySkin
+09:18:15.7949   File "/usr/lib/enigma2/python/Screens/Screen.py", line 346, in createGUIScreen
+09:18:15.7950 TypeError: exec() arg 1 must be a string, bytes or code object
+09:18:15.7953 [ePyObject] (PyObject_CallObject(<bound method ActionMap.action of <Components.ActionMap.ActionMap object at 0x9aff91e0>>,('OkCancelActions', 'ok')) failed)
+
+
+dmesg
+
+<4>[ 1.0] x

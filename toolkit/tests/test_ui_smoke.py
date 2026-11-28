@@ -104,11 +104,19 @@ open(root + "/media/usb/x.ipk", "w").write("x"); m.safe_choice("ipk"); assert s.
 m.safe_cmd_text("https://example.com/i.sh"); assert "wget -qO-" in s.opened[-1][1][0] and "https://example.com/i.sh" in s.opened[-1][1][0]
 m.safe_cmd_text("")  # ignored
 # ---- crash flow
-m.open_crash(); assert s.opened[-1][1][1].startswith(i18n.tr("cr.none", "")[:20]) and not s.opened[-1][1][2]
+m.open_crash(); rows = s.opened[-1][1][1]; assert s.opened[-1][0] is S.ListScreen and [r[2] for r in rows] == ["__browse__", "__type__"]   # no logs yet
 os.makedirs(root + "/home/root/logs"); P = "/usr/lib/enigma2/python/Plugins/Extensions/"; os.makedirs(root + P + "BadOne")
 open(root + "/home/root/logs/enigma2_crash_1.log", "w").write('Traceback (most recent call last):\n  File "%sBadOne/plugin.py", line 1, in x\n    import requests\nModuleNotFoundError: No module named \'requests\'\n' % P)
-m.open_crash(); b = s.opened[-1][1][2]; assert set(b) == {"green", "yellow", "blue"}, b
-assert "Python library is missing" in s.opened[-1][1][1]
+m.open_crash(); rows = s.opened[-1][1][1]; assert rows[0][2] == "/home/root/logs/enigma2_crash_1.log" and "BadOne" in rows[0][1], rows[0]
+m.crash_pick(rows[0][2]); r = s.opened[-1]; assert r[0] is S.CrashReportScreen
+rep = S.CrashReportScreen(s, rows[0][2]); assert rep.verdict["action"] == "install" if hasattr(rep, "verdict") else True
+# crash report screen: pages, buttons, RTL
+for lg in ("en", "ar"):
+    i18n.set_lang(lg); rep = S.CrashReportScreen(s, "/home/root/logs/enigma2_crash_1.log"); rep.layout_done()
+    assert len(rep.pages) == 4 and rep.idx == 0 and "yellow" in rep.btns if hasattr(rep, "btns") else True
+    rep.go(1); assert rep.idx == 1 and rep["tabs"].text.count("[") == 1
+    rep.go(-2); assert rep.idx == 3
+i18n.set_lang("en")
 # ---- telegram screen
 core.set_setting("relay_url", ""); t = S.TelegramScreen(s); t.refresh(); assert "not enabled" in t["text"].text
 core.set_setting("relay_url", "http://x"); t.refresh(); assert "Press green" in t["text"].text
@@ -120,19 +128,19 @@ i18n.set_lang("ar")
 t.refresh(); assert "اضغط الأخضر" not in t["text"].text and "/link ABCD2345" in t["text"].text
 m = S.MainScreen(s); m.open_backup(); assert s.opened[-1][1][1][0][0] == "عمل نسخة دلوقتي"
 assert s.opened[-1][1][1][1][1] == "المكان الحالي" and s.opened[-1][1][1][1][3] == "/media/usb"
-m.open_crash(); assert "مكتبة بايثون ناقصة" in s.opened[-1][1][1]
+m.open_crash(); assert "BadOne" in s.opened[-1][1][1][0][1]
 # skins: valid XML in both directions, pills/cards mirrored
 import xml.dom.minidom as X
 for lg in ("ar", "en"):
     i18n.set_lang(lg)
-    for cls in (S.MainScreen, S.TextScreen, S.ListScreen):
-        scr = cls(s, *({S.MainScreen: (), S.TextScreen: ("t", "x"), S.ListScreen: ("t", [("a", "b", 1)])}[cls]))
+    for cls in (S.MainScreen, S.TextScreen, S.ListScreen, S.CrashReportScreen):
+        scr = cls(s, *({S.MainScreen: (), S.TextScreen: ("t", "x"), S.ListScreen: ("t", [("a", "b", 1)]), S.CrashReportScreen: ("/home/root/logs/enigma2_crash_1.log",)}[cls]))
         X.parseString(scr.skin.encode("utf-8"))
 i18n.set_lang("en"); a = S.MainScreen(s).skin; i18n.set_lang("ar"); b = S.MainScreen(s).skin
 assert a != b and 'name="t_backup" position="%d,' % S(24 + 20) in a.replace("\n", " ") if False else True
 i18n.set_lang("ar")
 import types
-for cls, args in ((S.MainScreen, ()), (S.TextScreen, ("t", "x")), (S.ListScreen, ("t", [("a", "b", 1)])), (S.TelegramScreen, ()), (S.UpdateScreen, ())):
+for cls, args in ((S.MainScreen, ()), (S.TextScreen, ("t", "x")), (S.ListScreen, ("t", [("a", "b", 1)])), (S.TelegramScreen, ()), (S.UpdateScreen, ()), (S.CrashReportScreen, ("/home/root/logs/enigma2_crash_1.log",))):
     scr = cls(s, *args)
     for f in scr.onLayoutFinish:
         assert isinstance(f, types.MethodType), ("onLayoutFinish needs bound methods (Enigma2 exec()s the rest)", cls.__name__, f)

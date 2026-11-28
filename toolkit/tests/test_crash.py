@@ -50,3 +50,35 @@ names = sorted(os.path.basename(p) for p, _ in _c.crash_logs())
 assert names == ["Enigma2_Crash_2.log", "enigma2_crash_1.log", "openatv_crash_3.log"], names
 assert "/media/usb/mylogs" in _c.crash_dirs() and "/media/hdd/logs" in _c.crash_dirs()
 print("CRASH PATHS OK")
+
+# ---- real EGAMI logs (python 3.13 format, time stamps, header, start-up error without a Traceback line)
+root3 = _tf.mkdtemp(); os.environ["O4T_ROOT"] = root3; _c.ROOT = root3
+for d in ("/etc/enigma2", "/home/root/logs", "/usr/lib/enigma2/python/Plugins/Extensions/Online4TechToolkit", "/usr/lib/enigma2/python/Plugins/Extensions/WeatherPlugin", "/usr/lib/enigma2/python/Plugins/Extensions/BadPy2"):
+    os.makedirs(root3 + d)
+import shutil as _sh, time as _t
+FX = os.path.join(os.path.dirname(__file__), "fixtures")
+_sh.copy(FX + "/egami_crash_1.log", root3 + "/home/root/logs/enigma2_crash_1.log")
+_sh.copy(FX + "/egami_crash_2.log", root3 + "/home/root/logs/enigma2_crash_2.log")
+os.utime(root3 + "/home/root/logs/enigma2_crash_1.log", (_t.time() - 50, _t.time() - 50))
+import importlib; import Online4TechToolkit.crash as _cr; _cr.CACHE.clear()
+a = _cr.analyze("/home/root/logs/enigma2_crash_1.log")
+assert a["exception"].startswith("TypeError: exec() arg 1"), repr(a)      # time stamp removed
+assert a["protected"] and a["own"] and a["verdict"]["action"] == "own"
+assert [o["plugin"] for o in a["others"]] == ["WeatherPlugin"], a["others"]          # the start-up error without a Traceback header
+assert a["header"]["model"] == "vuduo4k" and a["image"].startswith("EGAMI X")
+b = _cr.analyze("/home/root/logs/enigma2_crash_2.log")
+assert [o["exc"] for o in b["others"]] == ["TypeError: %d format: a real number is required, not NoneType"], b["others"]
+pg = _cr.pages(b); assert [t for t, _x in pg] == ["الحادثة", "السبب", "الحل", "التوصية"]
+assert "Online4TechToolkit" in pg[1][1] and "كود Online4Tech نفسه" in pg[3][1] and "TypeError" in pg[0][1]
+# verdict table
+def mk(kind, culprit, hist=1, fix=None):
+    return _cr.verdict({"kind": kind, "culprit": culprit, "protected": False, "history": hist, "fixcmd": fix})
+assert mk("dep", "BadPy2", fix="opkg install x")["action"] == "install"
+assert mk("space", "BadPy2")["action"] == "system" and mk("unknown", None)["action"] == "none"
+assert mk("syntax", "BadPy2")["action"] == "remove" and mk("py2py3", "BadPy2")["action"] == "remove"
+assert mk("bug", "BadPy2")["action"] == "watch" and mk("bug", "BadPy2", hist=2)["action"] == "remove"
+assert mk("bug", "Ghost", hist=3)["action"] == "none"                                  # plugin folder not on the box: nothing to remove
+# a log picked from anywhere (not in the usual folders)
+os.makedirs(root3 + "/media/usb/mine"); _sh.copy(FX + "/egami_crash_2.log", root3 + "/media/usb/mine/my_old_crash.txt")
+assert [os.path.basename(p) for p, _m in _cr.find_logs()] == ["my_old_crash.txt"]
+print("CRASH REPORT OK")
