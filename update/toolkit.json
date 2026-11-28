@@ -1,11 +1,11 @@
 {
   "name": "Online4Tech Toolkit",
-  "version": "1.3.0",
-  "ipk": "releases/toolkit/enigma2-plugin-extensions-online4techtoolkit_1.3.0_all.ipk",
-  "sha256": "5570097d386e522e7a0130f3648afb3294b6fffceb3851c2cecd87de0b8dfe8f",
-  "size": 325878,
+  "version": "1.3.1",
+  "ipk": "releases/toolkit/enigma2-plugin-extensions-online4techtoolkit_1.3.1_all.ipk",
+  "sha256": "15e6d40deb45d20ec5951e6d96ed7e36c592be7350ba7ed3200e0519ce78cb59",
+  "size": 325914,
   "notes": {
-    "ar": "• صفحة الكراش اتقسمت لـ 4 صفحات: إيه اللي حصل / السبب / الحل / التوصية\n• قايمة بكل ملفات الكراش، كل كراش لوحده\n• اختيار أي ملف كراش من أي مكان أو كتابة مساره\n• ترشيح حذف البلجن (احذف / راقب / ثبّت مكتبة / مش بلجن) وزر حذف مباشر",
-    "en": "• Crash page split into 4 pages: what happened / cause / fix / recommendation\n• List of every crash file, each one separate\n• Pick any crash file from anywhere or type its path\n• Advice on removing the plugin (remove / watch / install library / not a plugin) with a one-key remove"
+    "ar": "• إصلاح تداخل النصوص في قايمة الكراش\n• صفحة الكراش: كل عنوان في سطر ومعاه القيمة تحته (من غير اختلاط عربي/إنجليزي)",
+    "en": "• Fixed overlapping text in the crash list\n• Crash report: each heading on its own line with its value below (no Arabic/English mixing)"
   }
 }

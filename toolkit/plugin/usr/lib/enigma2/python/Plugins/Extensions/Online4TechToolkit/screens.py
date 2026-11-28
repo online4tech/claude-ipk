@@ -208,10 +208,10 @@ class ListScreen(Base):
         end_flags = (RT_HALIGN_LEFT if is_rtl() else RT_HALIGN_RIGHT) | RT_VALIGN_CENTER
         sel = 0x2A55B0
         pad = S(18)
-        side_w = S(380) if side else 0
+        side_w = (S(380) if len(side) > 24 else S(250)) if side else 0
         entry = [value,
                  MultiContentEntryText(pos=(0, 0), size=(w, h - S(4)), font=0, flags=flags, text="", backcolor_sel=sel),
-                 MultiContentEntryText(pos=(pad, S(7)), size=(w - 2 * pad - side_w - (S(10) if side else 0), S(34)), font=0, flags=flags,
+                 MultiContentEntryText(pos=(pad + ((side_w + S(10)) if (side and is_rtl()) else 0), S(7)), size=(w - 2 * pad - side_w - (S(10) if side else 0), S(34)), font=0, flags=flags,
                                        text=title, color=0xFFFFFF, color_sel=0xFFFFFF, backcolor_sel=sel),
                  MultiContentEntryText(pos=(pad, S(41)), size=(w - 2 * pad, S(26)), font=1, flags=flags, text=sub,
                                        color=0x8FB4FF, color_sel=0xDCE9FF, backcolor_sel=sel)]
@@ -501,8 +501,7 @@ class MainScreen(Base):
         for path, _mtime in crash_logs()[:25]:
             a = crash.analyze(path)
             who = a["culprit"] or tr("rp.system")
-            rows.append((a["when"] + "  —  " + a["title"], "%s   •   %s" % (who, tr("v.short." + a["verdict"]["action"])), path,
-                         os.path.basename(path)))
+            rows.append((a["title"], "%s   •   %s" % (who, tr("v.short." + a["verdict"]["action"])), path, a["when"]))
         rows.append((tr("cr.browse"), tr("cr.browse.s"), "__browse__"))
         rows.append((tr("cr.type"), tr("cr.type.s"), "__type__"))
         self.session.openWithCallback(self.crash_pick, ListScreen, tr("cr.title"), rows, tr("cr.pick") if len(rows) > 2 else tr("cr.nolist"))
