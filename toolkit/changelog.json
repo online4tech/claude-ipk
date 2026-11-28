@@ -1,0 +1,6 @@
+{
+  "1.2.0": {
+    "ar": "• واجهة جديدة (كروت وقوائم زجاجية) وعربي/إنجليزي\n• اختيار مكان تخزين النسخة الاحتياطية\n• اكتشاف ملفات الكراش في كل المسارات\n• إصلاح كراش فتح الشاشات\n• تحديث من داخل البلجن مع رجوع تلقائي",
+    "en": "• New UI (cards, glass lists), Arabic/English\n• Choose where backups are saved\n• Crash logs found in every location\n• Fixed crash when opening screens\n• In-plugin updates with automatic rollback"
+  }
+}
