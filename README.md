@@ -10,6 +10,11 @@ Enigma2 plugins by **Online4Tech**: source, IPK releases and the update manifest
 | `update/toolkit.json` | الإصدار الحالي + مسار الـ IPK + sha256 (البلجن بيقرا ده) / what the in-plugin updater reads |
 
 ## التثبيت / Install
+تلنت / SSH (أسهل طريقة، بياخد أحدث إصدار ويتأكد من sha256):
+```
+wget -qO- https://raw.githubusercontent.com/online4tech/claude-ipk/main/install.sh | sh
+```
+أو IPK مباشر:
 ```
 opkg install https://raw.githubusercontent.com/online4tech/claude-ipk/main/releases/toolkit/enigma2-plugin-extensions-online4techtoolkit_<VERSION>_all.ipk
 ```
