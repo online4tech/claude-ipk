@@ -14,7 +14,7 @@ for f in glob.glob(PKG + "/Online4TechToolkit/*.py"):
     used |= set(re.findall(r'\btr\("([a-z0-9_.]+)"', src))
 missing = [k for k in used if k not in T and not k.endswith(".") and k != "key"]   # prefixes are built dynamically (checked below)
 assert not missing, missing
-dyn = ["m.%s" % c for c in ("backup", "safe", "crash", "tg", "lang", "about")] + ["m.%s.s" % c for c in ("backup", "safe", "crash", "tg", "lang", "about")]
+dyn = ["m.%s" % c for c in ("backup", "safe", "crash", "lang", "about")] + ["m.%s.s" % c for c in ("backup", "safe", "crash", "lang", "about")]
 dyn += ["bk.k.%s" % k for k in ("usb", "hdd", "card", "net", "other", "tmp")] + ["bk.err.%s" % c for c in ("relative", "missing", "notdir", "readonly")]
 from Online4TechToolkit import crash
 for _rx, kid, _d in crash.RULES:

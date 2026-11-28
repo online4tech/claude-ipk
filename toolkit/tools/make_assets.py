@@ -249,7 +249,7 @@ if __name__ == "__main__":
     panel("panel.png", 912, 452)
     panel("strip.png", 912, 40, 12, 190)
     card()
-    for fn in (icon_backup, icon_safe, icon_crash, icon_tg, icon_lang, icon_about):
+    for fn in (icon_backup, icon_safe, icon_crash, icon_lang, icon_about):
         fn()
     logo()
     pills()

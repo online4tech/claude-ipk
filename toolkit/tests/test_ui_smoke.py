@@ -54,7 +54,7 @@ class Sess(object):
 from Online4TechToolkit import i18n
 core.set_setting("lang", "ar"); i18n._CACHE[0] = None
 s = Sess(); m = S.MainScreen(s)
-assert [c[0] for c in m.CARDS] == ["backup", "safe", "crash", "tg", "lang", "about"]
+assert [c[0] for c in m.CARDS] == ["backup", "safe", "crash", "lang", "about"]
 assert m["t_backup"].text == "نسخة الإعدادات" and m["s_lang"].text.startswith("العربية")
 m.layout_done(); assert "الفلاش" in m["stats"].text
 # RTL grid: first column is on the right, so "right" (dx=+1) moves to the next card visually left... index wraps both ways
@@ -117,15 +117,15 @@ for lg in ("en", "ar"):
     rep.go(1); assert rep.idx == 1 and rep["tabs"].text.count("[") == 1
     rep.go(-2); assert rep.idx == 3
 i18n.set_lang("en")
-# ---- telegram screen
-core.set_setting("relay_url", ""); t = S.TelegramScreen(s); t.refresh(); assert "not enabled" in t["text"].text
-core.set_setting("relay_url", "http://x"); t.refresh(); assert "Press green" in t["text"].text
-t.code = "ABCD2345"; t.refresh(); assert "/link ABCD2345" in t["text"].text and "Online4Tech bot" in t["text"].text
-S.BOT_USERNAME = "MyBot"; t.refresh(); assert "@MyBot" in t["text"].text
-assert t["b_yellow"].text == "Turn on"
+# card navigation with 5 cards (the last row has 2): never lands on an empty slot
+for lg in ("en", "ar"):
+    i18n.set_lang(lg); mm = S.MainScreen(s)
+    for _ in range(40):
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            mm.move(*d); assert 0 <= mm.index < 5, (lg, d, mm.index)
+i18n.set_lang("en")
 # ---- Arabic again: same flows, texts in Arabic
 i18n.set_lang("ar")
-t.refresh(); assert "اضغط الأخضر" not in t["text"].text and "/link ABCD2345" in t["text"].text
 m = S.MainScreen(s); m.open_backup(); assert s.opened[-1][1][1][0][0] == "عمل نسخة دلوقتي"
 assert s.opened[-1][1][1][1][1] == "المكان الحالي" and s.opened[-1][1][1][1][3] == "/media/usb"
 m.open_crash(); assert "BadOne" in s.opened[-1][1][1][0][1]
@@ -140,7 +140,7 @@ i18n.set_lang("en"); a = S.MainScreen(s).skin; i18n.set_lang("ar"); b = S.MainSc
 assert a != b and 'name="t_backup" position="%d,' % S(24 + 20) in a.replace("\n", " ") if False else True
 i18n.set_lang("ar")
 import types
-for cls, args in ((S.MainScreen, ()), (S.TextScreen, ("t", "x")), (S.ListScreen, ("t", [("a", "b", 1)])), (S.TelegramScreen, ()), (S.UpdateScreen, ()), (S.CrashReportScreen, ("/home/root/logs/enigma2_crash_1.log",))):
+for cls, args in ((S.MainScreen, ()), (S.TextScreen, ("t", "x")), (S.ListScreen, ("t", [("a", "b", 1)])), (S.UpdateScreen, ()), (S.CrashReportScreen, ("/home/root/logs/enigma2_crash_1.log",))):
     scr = cls(s, *args)
     for f in scr.onLayoutFinish:
         assert isinstance(f, types.MethodType), ("onLayoutFinish needs bound methods (Enigma2 exec()s the rest)", cls.__name__, f)

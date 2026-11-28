@@ -333,15 +333,3 @@ def remove_plugin(folder):
         removed.append(folder)
     log("crash fix removed %s" % removed)
     return True, tr("cr.removed", ", ".join(removed))
-
-
-def short_report(a):
-    """Compact text for Telegram."""
-    if not a:
-        return tr("cr.short_none")
-    t = "%s\n%s" % (a["title"], a["when"])
-    if a["culprit"]:
-        t += tr("cr.short_plugin", a["culprit"])
-    if a["exception"]:
-        t += "\n" + clip(a["exception"], 200)
-    return t
