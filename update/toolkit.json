@@ -1,11 +1,11 @@
 {
   "name": "Online4Tech Toolkit",
-  "version": "1.3.1",
-  "ipk": "releases/toolkit/enigma2-plugin-extensions-online4techtoolkit_1.3.1_all.ipk",
-  "sha256": "15e6d40deb45d20ec5951e6d96ed7e36c592be7350ba7ed3200e0519ce78cb59",
-  "size": 325914,
+  "version": "1.4.0",
+  "ipk": "releases/toolkit/enigma2-plugin-extensions-online4techtoolkit_1.4.0_all.ipk",
+  "sha256": "20201cfae4904276d3cb1ab2e6c45844e3287ec7f35755844e6a3d96b7c1e90a",
+  "size": 310444,
   "notes": {
-    "ar": "• إصلاح تداخل النصوص في قايمة الكراش\n• صفحة الكراش: كل عنوان في سطر ومعاه القيمة تحته (من غير اختلاط عربي/إنجليزي)",
-    "en": "• Fixed overlapping text in the crash list\n• Crash report: each heading on its own line with its value below (no Arabic/English mixing)"
+    "ar": "• اتشال تحكم تيليجرام من البلجن (الكارت والخدمة اللي في الخلفية)\n• البلجن بقى أخف: نسخة الإعدادات والتثبيت الآمن ومفسر الكراش والتحديث",
+    "en": "• Telegram control removed from the plugin (card and background service)\n• Lighter plugin: settings backup, safe install, crash explainer and updates"
   }
 }

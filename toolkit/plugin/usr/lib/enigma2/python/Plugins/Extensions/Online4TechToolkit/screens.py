@@ -21,11 +21,11 @@ from Screens.Screen import Screen
 from Screens.Standby import TryQuitMainloop
 from Screens.VirtualKeyBoard import VirtualKeyBoard
 
-from . import backup, crash, safeinstall, tgclient, updater
+from . import backup, crash, safeinstall, updater
 from .core import (crash_logs, backup_dir, check_dir, extension_dirs, free_mb, get_setting, log, restart_gui, rp, set_setting, shquote,
                    storage_choices, storage_targets)
 from .i18n import is_rtl, tr, toggle_lang
-from .version import BOT_USERNAME, PLUGIN_NAME, RELAY_URL, TELEGRAM_CHANNEL, VERSION
+from .version import PLUGIN_NAME, TELEGRAM_CHANNEL, VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT, BOLD = "Regular", "Regular"
@@ -244,7 +244,7 @@ def last_backup_text():
 
 class MainScreen(Base):
     CARDS = [("backup", "icon_backup.png"), ("safe", "icon_safe.png"), ("crash", "icon_crash.png"),
-             ("tg", "icon_tg.png"), ("lang", "icon_lang.png"), ("about", "icon_about.png")]
+             ("lang", "icon_lang.png"), ("about", "icon_about.png")]
     CW, CH, GAP, TOP, LEFT = 288, 176, 24, 100, 24
 
     def __init__(self, session):
@@ -299,11 +299,17 @@ class MainScreen(Base):
             inst.move(ePoint(S(X(cx - 10, self.CW + 20)), S(cy - 10)))
 
     def move(self, dx, dy):
+        n = len(self.CARDS)
+        rows = (n + 2) // 3
         col, row = self.index % 3, self.index // 3
         if is_rtl():                       # the first column is on the right
             dx = -dx
-        col = (col + dx) % 3
-        row = (row + dy) % 2
+        if dy:
+            row = (row + dy) % rows
+        in_row = min(3, n - row * 3)
+        col = min(col, in_row - 1)
+        if dx:
+            col = (col + dx) % in_row
         self.index = row * 3 + col
         self.place_focus()
 
@@ -312,7 +318,7 @@ class MainScreen(Base):
 
     def run_card(self, key):
         {"backup": self.open_backup, "backup_now": self.backup_now, "safe": self.open_safe, "crash": self.open_crash,
-         "tg": self.open_tg, "lang": self.toggle_language, "about": self.open_about}[key]()
+         "lang": self.toggle_language, "about": self.open_about}[key]()
 
     def toggle_language(self):
         toggle_lang()
@@ -532,102 +538,9 @@ class MainScreen(Base):
     def crash_back(self, *args):
         self.open_crash()
 
-    # ---- 4) telegram / about
-    def open_tg(self):
-        self.session.open(TelegramScreen)
-
+    # ---- about / updates
     def open_about(self):
         self.session.open(UpdateScreen)
-
-
-class TelegramScreen(TextScreen):
-    def __init__(self, session):
-        TextScreen.__init__(self, session, tr("tg.title"), "")
-        self.code = None
-        self.busy = None
-        self.timer = eTimer()
-        try:
-            self.timer.callback.append(self.poll)
-        except AttributeError:
-            self._conn = self.timer.timeout.connect(self.poll)
-        self["actions"] = ActionMap(["OkCancelActions", "ColorActions", "DirectionActions"], dict({
-            "cancel": self.close, "ok": self.close, "up": self["text"].pageUp, "down": self["text"].pageDown},
-            **self.color_actions()), -1)
-        self.onLayoutFinish.append(self.refresh)
-        self.onClose.append(self.timer.stop)
-
-    def relay_ok(self):
-        return bool(tgclient.relay_url())
-
-    def refresh(self):
-        enabled = bool(get_setting("tg_enabled", False))
-        paired = bool(tgclient.creds())
-        self.set_buttons({"red": (tr("b.exit"), self.close), "green": (tr("tg.b.new"), self.new_code),
-                          "yellow": (tr("tg.b.off") if enabled else tr("tg.b.on"), self.toggle), "blue": (tr("tg.b.unlink"), self.unlink)})
-        if not self.relay_ok():
-            self["text"].setText(tr("tg.noservice", TELEGRAM_CHANNEL))
-            return
-        lines = [tr("tg.state", tr("tg.state.on") if enabled and paired else tr("tg.state.off"))]
-        if self.code:
-            bot = ("@" + BOT_USERNAME) if BOT_USERNAME else tr("tg.bot_default")
-            lines += ["", tr("tg.steps", bot, self.code)]
-        elif not paired:
-            lines += ["", tr("tg.press_green")]
-        else:
-            lines += ["", tr("tg.paired")]
-        self["text"].setText("\n".join(lines))
-
-    def new_code(self):
-        if not self.relay_ok() or self.busy:
-            return
-        self.busy = {"done": False}
-        self["text"].setText(tr("tg.preparing"))
-
-        def work(state=self.busy):
-            try:
-                state["code"] = tgclient.pair()
-            except Exception as exc:
-                state["error"] = str(exc)
-            state["done"] = True
-        t = threading.Thread(target=work)
-        t.daemon = True
-        t.start()
-        self.timer.start(500, False)
-
-    def poll(self):
-        if self.busy and self.busy["done"]:
-            self.timer.stop()
-            state, self.busy = self.busy, None
-            if "code" in state:
-                self.code = state["code"]
-                set_setting("tg_enabled", True)
-                tgclient.start()
-            else:
-                self["text"].setText(tr("tg.cant_connect", state.get("error", "")))
-                return
-            self.refresh()
-
-    def toggle(self):
-        if not self.relay_ok():
-            return
-        if not tgclient.creds():
-            return self.new_code()
-        on = not get_setting("tg_enabled", False)
-        set_setting("tg_enabled", on)
-        if on:
-            tgclient.start()
-        self.refresh()
-
-    def unlink(self):
-        def go(yes):
-            if yes:
-                tgclient.stop()
-                th = threading.Thread(target=tgclient.unpair)          # network call: never block the GUI
-                th.daemon = True
-                th.start()
-                self.code = None
-                self.refresh()
-        self.session.openWithCallback(go, MessageBox, tr("tg.unlink_ask"), MessageBox.TYPE_YESNO)
 
 
 class UpdateScreen(TextScreen):

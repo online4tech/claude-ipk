@@ -33,7 +33,7 @@ def main(lang, out):
     i18n.set_lang(lang); tr = i18n.tr
     bg = Image.open(IMG + "bg.png").convert("RGBA"); d = ImageDraw.Draw(bg)
     common(bg, d, "Online4Tech Toolkit  v1.1.0", tr("hint.main"))
-    for i, k in enumerate(("backup", "safe", "crash", "tg", "lang", "about")):
+    for i, k in enumerate(("backup", "safe", "crash", "lang", "about")):
         cx, cy = 24 + (i % 3) * 312, 100 + (i // 3) * 200
         paste(bg, "card.png", cx, cy, 288)
         if i == 1: paste(bg, "focus.png", cx - 10, cy - 10, 308)

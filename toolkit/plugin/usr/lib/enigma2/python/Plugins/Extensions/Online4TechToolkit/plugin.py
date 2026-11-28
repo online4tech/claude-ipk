@@ -51,7 +51,7 @@ def _notify(session, text):
 
 
 def session_start(reason, session=None, **kwargs):
-    """Session start: finish a pending rollback, watch install stability, start Telegram control."""
+    """Session start: finish a pending rollback, watch install stability, ."""
     if reason != 0 or session is None:
         return
     try:
@@ -84,17 +84,10 @@ def session_start(reason, session=None, **kwargs):
             log("session_start failed: %s" % exc)
         except Exception:
             pass
-    try:
-        from . import tgclient
-        from .core import get_setting
-        if get_setting("tg_enabled", False) and tgclient.creds():
-            tgclient.start()
-    except Exception:
-        pass
 
 
 def Plugins(**kwargs):
-    desc = "Backup, safe install, crash explainer, Telegram control - Online4Tech"
+    desc = "Backup, safe install, crash explainer - Online4Tech"
     _startup_check()
     return [
         PluginDescriptor(where=PluginDescriptor.WHERE_SESSIONSTART, fnc=session_start),
